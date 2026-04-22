@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { useCart } from "../context/CartContext"
+import Spinner from "./Spinner"
 
 
 const ProductCard = ({ product }) => {
 
     const { addToCart } = useCart()
-
     const [loading, setLoading] = useState(false)
+
 
     const handleAdd = async () => {
         setLoading(true)
@@ -21,7 +22,7 @@ const ProductCard = ({ product }) => {
                 <h3>{product.name}</h3>
                 <p>₹ {product.price}</p>
                 <button onClick={handleAdd} disabled={loading}>
-                    {loading ? "Adding..." : "Add to Cart"}
+                    {loading ? <Spinner /> : "Add to Cart"}
                 </button>
             </div>
         </>

@@ -1,23 +1,39 @@
+import { useState } from 'react';
 import { useCart } from '../context/CartContext'
+import Spinner from './Spinner';
 
 const CartItem = ({ item }) => {
 
     console.log("Cart Item:", item);
 
     const { updateQuantity, removeFromCart } = useCart()
+    const [loading, setLoading] = useState(false)
 
-    const handleIncrease = () => {
-        updateQuantity(item._id, item.quantity + 1)
+
+    const handleIncrease = async () => {
+        setLoading(true)
+        await updateQuantity(item._id, item.quantity + 1)
+        setLoading(false)
+
     }
-    const handleDecrease = () => {
+    const handleDecrease = async () => {
         if (item.quantity > 1) {
-            updateQuantity(item._id, item.quantity - 1)
+            setLoading(true);
+            await updateQuantity(item._id, item.quantity - 1)
+            setLoading(false)
+
         }
     }
 
+    const handleRemove = async () => {
+        setLoading(true);
+        await removeFromCart(item._id);
+        setLoading(false);
+    };
+
     return (
         <div style={styles.card}>
-            
+
             <img src={item.productId.image} alt={item.productId.name} style={styles.image} />
 
             <div>
@@ -25,13 +41,13 @@ const CartItem = ({ item }) => {
                 <p>₹ {item.productId.price}</p>
 
                 <div style={styles.controls}>
-                    <button onClick={handleDecrease}>-</button>
+                    <button onClick={handleDecrease} disabled={loading}>-</button>
                     <span>{item.quantity}</span>
-                    <button onClick={handleIncrease}>+</button>
+                    <button onClick={handleIncrease} disabled={loading}>+</button>
                 </div>
 
-                <button onClick={() => removeFromCart(item._id)}>
-                    Remove
+                <button onClick={handleRemove} disabled={loading}>
+                    {loading ? <Spinner /> : "Remove"}
                 </button>
             </div>
         </div>

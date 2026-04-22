@@ -1,4 +1,5 @@
 import API from "../services/api";
+import toast from "react-hot-toast";
 import { createContext, useContext, useEffect, useState } from "react";
 
 
@@ -14,8 +15,13 @@ export const CartProvider = ({ children }) => {
     }
 
     const addToCart = async (productId) => {
-        await API.post("/cart", { productId })
-        fetchCart()
+        try {
+            await API.post("/cart", { productId })
+            fetchCart()
+            toast.success("Item added to the Cart")
+        } catch (error) {
+            toast.error("Failed to add Item")
+        }
     }
 
     const updateQuantity = async (id, quantity) => {
@@ -24,8 +30,13 @@ export const CartProvider = ({ children }) => {
     }
 
     const removeFromCart = async (id) => {
-        await API.delete(`/cart/${id}`)
-        fetchCart()
+        try {
+            await API.delete(`/cart/${id}`)
+            fetchCart()
+            toast.success("Item removed")
+        } catch (error) {
+            toast.error("Failed to remove item")
+        }
     }
     useEffect(() => {
         fetchCart()
